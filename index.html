@@ -672,7 +672,7 @@
     </div>
 
     <div class="lab-card">
-      <div class="lab-title"><span class="lab-num">3</span>简单过去时 8 大「词干突变王」（无重音词尾）</div>
+      <div class="lab-title"><span class="lab-num">3</span>简单过去时 9 大「词干突变王」（无重音词尾）</div>
       <div style="font-size:12px;color:#6B655E;">统一套词尾：<b>-e, -iste, -o, -imos, -isteis, -ieron</b>（j 结尾用 -eron，无重音符！）</div>
       <div class="stem-grid">
         <div class="stem-pill">tener → <span>tuv-</span> (tuve)</div>
@@ -683,6 +683,7 @@
         <div class="stem-pill">saber → <span>sup-</span> (supe)</div>
         <div class="stem-pill">venir → <span>vin-</span> (vine)</div>
         <div class="stem-pill">decir → <span>dij-</span> (dijeron)</div>
+        <div class="stem-pill">querer → <span>quis-</span> (quise)</div>
       </div>
     </div>
 
@@ -777,7 +778,7 @@ const VERBS = [
     preterito:["bebí","bebiste","bebió","bebimos","bebisteis","bebieron"],
     imperfecto:["bebía","bebías","bebía","bebíamos","bebíais","bebían"],
     tip:"与 comer 完全同模板。记住简单过去时 nosotros 是 bebimos（不是 bebemos）。",
-    ex:"Siempre <strong>bebía</strong> café con leche por la mañana.｜以前我早上总喝拿铁。" },
+    ex:"Siempre <strong>bebía</strong> café con leche por la mañana.｜以前我早上总喝牛奶咖啡。" },
   { inf:"vivir", cn:"居住、生活", kind:"regular", tag:"规则 -ir",
     presente:["vivo","vives","vive","vivimos","vivís","viven"],
     preterito:["viví","viviste","vivió","vivimos","vivisteis","vivieron"],
@@ -945,6 +946,26 @@ let expandedVerb = "comer";
 function defaultState() {
   return { done: 0, correct: 0, streak: 0, mistakes: {} };
 }
+function sanitizeMistakes(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const key of Object.keys(raw)) {
+    const m = raw[key];
+    const parts = String(key).split("|");
+    if (parts.length !== 3 || !m || typeof m !== "object") continue;
+    const [inf, tense, pIdxStr] = parts;
+    const pIdx = Number(pIdxStr);
+    const v = VERBS.find(x => x.inf === inf);
+    if (!v || !TENSE_META[tense] || !Number.isInteger(pIdx) || !PERSONS[pIdx]) continue;
+    out[inf + "|" + tense + "|" + pIdx] = {
+      inf: v.inf, cn: v.cn, tense, pIdx,
+      ans: v[tense][pIdx],
+      count: Math.max(1, Number(m.count) || 1),
+      hits: Math.max(0, Number(m.hits) || 0)
+    };
+  }
+  return out;
+}
 function loadState() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
@@ -954,7 +975,7 @@ function loadState() {
       done: Number(parsed.done) || 0,
       correct: Number(parsed.correct) || 0,
       streak: Number(parsed.streak) || 0,
-      mistakes: parsed.mistakes && typeof parsed.mistakes === "object" ? parsed.mistakes : {}
+      mistakes: sanitizeMistakes(parsed.mistakes)
     };
   } catch { return defaultState(); }
 }
@@ -1031,6 +1052,7 @@ function pickNextQuestion(forceExample) {
   } else {
     const pool = getCandidatePool();
     if (!pool.length) {
+      currentQ = null;
       document.getElementById("qTense").textContent = "错题本已清空";
       document.getElementById("qType").textContent = "太稳了";
       document.getElementById("qInf").textContent = "¡Genial!";
@@ -1083,8 +1105,8 @@ function checkAnswer(userVal, clickedBtn) {
   answered = true;
   const { verb, tense, pIdx } = currentQ;
   const ans = verb[tense][pIdx];
-  const cleanUser = String(userVal || "").trim().toLowerCase();
-  const isOk = cleanUser === ans.toLowerCase();
+  const cleanUser = String(userVal || "").trim().normalize("NFC").toLowerCase();
+  const isOk = cleanUser === ans.normalize("NFC").toLowerCase();
   const mKey = verb.inf + "|" + tense + "|" + pIdx;
 
   state.done += 1;
@@ -1269,7 +1291,7 @@ document.getElementById("exportBtn").onclick = () => {
   const area = document.getElementById("backupArea");
   area.value = code;
   area.select();
-  try { navigator.clipboard.writeText(code); } catch {}
+  try { navigator.clipboard.writeText(code).catch(() => {}); } catch {}
   alert("存档码已生成（并尝试复制到剪贴板），请妥善保存到备忘录！");
 };
 document.getElementById("importBtn").onclick = () => {
@@ -1280,7 +1302,7 @@ document.getElementById("importBtn").onclick = () => {
       done: Number(obj.done) || 0,
       correct: Number(obj.correct) || 0,
       streak: Number(obj.streak) || 0,
-      mistakes: obj.mistakes || {}
+      mistakes: sanitizeMistakes(obj.mistakes)
     };
     saveState();
     renderMistakes();
