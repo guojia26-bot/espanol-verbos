@@ -1,0 +1,26 @@
+{
+  "name": "西语动词变位死磕神器｜卡卡西语工具箱",
+  "short_name": "西语变位",
+  "description": "30个高频西语动词×3大必考时态（540组变位），自带西语重音键盘与自动错题本，添加到主屏幕可离线刷题。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF8F4",
+  "theme_color": "#D9532F",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
