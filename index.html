@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>西语动词变位死磕神器 v1.0｜卡卡西语工具箱</title>
+<style>
+  :root {
+    --bg: #FAF8F4;
+    --surface: #FFFFFF;
+    --surface-soft: #F3EFE7;
+    --ink: #1C1917;
+    --ink-muted: #6B655E;
+    --accent: #D9532F;
+    --accent-soft: #FDF0EC;
+    --accent-dark: #B63F1F;
+    --teal: #1D6F63;
+    --teal-soft: #EAF5F3;
+    --gold: #C98A1A;
+    --gold-soft: #FEF7E7;
+    --danger: #C83232;
+    --danger-soft: #FDECEC;
+    --border: #E8E2D7;
+    --radius: 16px;
+    --shadow: 0 6px 20px rgba(28, 25, 23, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    line-height: 1.5;
+  }
+  .app {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 16px 14px 92px;
+  }
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .brand-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge-es {
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  .streak-pill {
+    background: var(--gold-soft);
+    color: #9A6408;
+    border: 1px solid #F2DCAA;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 10px;
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .stat-num.accent { color: var(--accent); }
+  .stat-num.teal { color: var(--teal); }
+  .stat-label {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .chip.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .chip.accent.active {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface-soft);
+    padding: 3px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    padding: 7px 8px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+  .mode-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .tense-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+  }
+  .type-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    background: var(--surface-soft);
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+  .verb-prompt {
+    text-align: center;
+    padding: 12px 6px 14px;
+    border-bottom: 1px dashed var(--border);
+    margin-bottom: 14px;
+  }
+  .verb-inf {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .verb-cn {
+    font-size: 14px;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+  .person-box {
+    display: inline-block;
+    margin-top: 12px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    border: 1px solid #C6E3DE;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .opt-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 14px 10px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .opt-btn:hover { border-color: #C7BFB2; }
+  .opt-btn.correct {
+    background: var(--teal-soft);
+    border-color: var(--teal);
+    color: var(--teal);
+  }
+  .opt-btn.wrong {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .input-wrap {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .spell-input {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 18px;
+    font-weight: 700;
+    outline: none;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .spell-input:focus { border-color: var(--accent); background: #fff; }
+  .submit-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 0 18px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .accent-keys {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+  .acc-key {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 8px 0;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .feedback {
+    margin-top: 14px;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--teal-soft); border: 1px solid #BFE0DA; }
+  .feedback.bad { background: var(--danger-soft); border: 1px solid #F2C4C4; }
+  .fb-head {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .fb-tip {
+    color: var(--ink);
+    margin-bottom: 6px;
+    line-height: 1.55;
+  }
+  .fb-ex {
+    background: rgba(255,255,255,0.75);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .fb-ex strong { color: var(--accent-dark); }
+  .next-btn {
+    width: 100%;
+    margin-top: 10px;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .search-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    background: var(--surface);
+    margin-bottom: 10px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .verb-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .verb-item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .verb-item-title {
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .verb-item-cn {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-left: 6px;
+    font-weight: 500;
+  }
+  .conj-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 12.5px;
+  }
+  .conj-table th {
+    text-align: left;
+    color: var(--ink-muted);
+    font-weight: 700;
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+  }
+  .conj-table td {
+    padding: 6px 4px;
+    border-bottom: 1px dashed #EFEAE2;
+    font-weight: 600;
+  }
+  .conj-table td.p-col { color: var(--ink-muted); font-weight: 500; font-size: 11.5px; }
+  .irreg-cell { color: var(--accent-dark); font-weight: 800 !important; }
+  .lab-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .lab-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .lab-num {
+    background: var(--accent);
+    color: #fff;
+    width: 20px; height: 20px;
+    border-radius: 6px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .vs-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12.5px;
+  }
+  .vs-box h4 {
+    margin: 0 0 5px;
+    font-size: 13px;
+    color: var(--accent-dark);
+  }
+  .vs-box.teal h4 { color: var(--teal); }
+  .stem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .stem-pill {
+    background: var(--surface-soft);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .stem-pill span { color: var(--accent-dark); }
+  .mistake-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    margin-bottom: 8px;
+  }
+  .backup-box {
+    width: 100%;
+    font-family: monospace;
+    font-size: 11.5px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    background: var(--bg);
+    margin: 8px 0;
+    resize: none;
+  }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-sec {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-pri {
+    flex: 1;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 10px;
+    padding: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: #9C9489;
+    margin-top: 18px;
+    padding-bottom: 10px;
+  }
+  .tabbar {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+    width: 100%;
+    max-width: 480px;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px 4px 10px;
+    z-index: 20;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+  .tab-btn.active { color: var(--accent); }
+  .tab-icon { font-size: 18px; line-height: 1; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .empty-box {
+    text-align: center;
+    padding: 28px 14px;
+    color: var(--ink-muted);
+    font-size: 13.5px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div>
+      <div class="brand-title">西语动词变位死磕神器 <span class="badge-es">ES A1-A2</span></div>
+      <div class="brand-sub">30 高频核心动词 × 3 大必考时态 · 离线即用</div>
+    </div>
+    <div class="streak-pill" id="streakPill">🔥 连对 0</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="statDone">0</div>
+      <div class="stat-label">累计刷题</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num teal" id="statAcc">0%</div>
+      <div class="stat-label">正确率</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num accent" id="statMistakes">0</div>
+      <div class="stat-label">待灭错题</div>
+    </div>
+  </div>
+
+  <!-- TAB 1: QUIZ -->
+  <section id="tab-quiz" class="panel active">
+    <div class="filter-bar" id="tenseFilters">
+      <button class="chip accent active" data-tense="all">三时态混刷</button>
+      <button class="chip accent" data-tense="presente">一般现在时</button>
+      <button class="chip accent" data-tense="preterito">简单过去时</button>
+      <button class="chip accent" data-tense="imperfecto">未完成过去时</button>
+    </div>
+    <div class="filter-bar" id="scopeFilters">
+      <button class="chip active" data-scope="all">30 核心全库</button>
+      <button class="chip" data-scope="irreg">只刷不规则重灾区</button>
+      <button class="chip" data-scope="mistakes">错题本特训</button>
+    </div>
+    <div class="mode-switch">
+      <button class="mode-btn active" id="modeChoiceBtn">⚡ 四选一速刷</button>
+      <button class="mode-btn" id="modeSpellBtn">✍️ 手打拼写死磕</button>
+    </div>
+
+    <div class="card" id="quizCard">
+      <div class="quiz-meta">
+        <span class="tense-tag" id="qTense">简单过去时 · Pretérito</span>
+        <span class="type-tag" id="qType">规则 -er</span>
+      </div>
+      <div class="verb-prompt">
+        <div class="verb-inf" id="qInf">comer</div>
+        <div class="verb-cn" id="qCn">吃</div>
+        <div class="person-box" id="qPerson">yo（我）</div>
+      </div>
+
+      <div id="choiceArea" class="options-grid"></div>
+
+      <div id="spellArea" style="display:none;">
+        <div class="input-wrap">
+          <input type="text" id="spellInput" class="spell-input" placeholder="输入正确变位…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <button class="submit-btn" id="spellSubmitBtn">核对</button>
+        </div>
+        <div class="accent-keys" id="accentKeys">
+          <button class="acc-key" type="button">á</button>
+          <button class="acc-key" type="button">é</button>
+          <button class="acc-key" type="button">í</button>
+          <button class="acc-key" type="button">ó</button>
+          <button class="acc-key" type="button">ú</button>
+          <button class="acc-key" type="button">ñ</button>
+        </div>
+      </div>
+
+      <div id="feedbackBox" class="feedback">
+        <div class="fb-head">
+          <span id="fbTitle">✅ 答对了！</span>
+          <span id="fbAns" style="font-size:15px;"></span>
+        </div>
+        <div class="fb-tip" id="fbTip"></div>
+        <div class="fb-ex" id="fbEx"></div>
+        <button class="next-btn" id="nextBtn">下一题 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: TABLE -->
+  <section id="tab-table" class="panel">
+    <input type="text" id="tableSearch" class="search-input" placeholder="搜西语原形或中文意思（如 comer、去、不规则）…" />
+    <div class="filter-bar" id="tableFilters">
+      <button class="chip active" data-tfilter="all">全部 30 词</button>
+      <button class="chip" data-tfilter="regular">规则范本 (8)</button>
+      <button class="chip" data-tfilter="irregular">不规则重灾区 (22)</button>
+    </div>
+    <div id="tableList"></div>
+  </section>
+
+  <!-- TAB 3: COMPARE LAB -->
+  <section id="tab-lab" class="panel">
+    <div class="lab-card">
+      <div class="lab-title"><span class="lab-num">1</span>简单过去时 vs 未完成过去时（中国人头号噩梦）</div>
+      <div class="vs-grid">
+        <div class="vs-box">
+          <h4>简单过去时 (Indefinido)</h4>
+          <div><b>核心画面：</b>拍照“咔嚓”一下，已完成的一次性动作。</div>
+          <div style="margin-top:6px;color:#6B655E;">例：Ayer <b>comí</b> paella.<br/>昨天我吃了海鲜饭（吃完了）。</div>
+        </div>
+        <div class="vs-box teal">
+          <h4>未完成过去时 (Imperfecto)</h4>
+          <div><b>核心画面：</b>录像机背景，过去习惯、状态、正在发生。</div>
+          <div style="margin-top:6px;color:#6B655E;">例：Antes <b>comía</b> mucho pan.<br/>以前我常吃很多面包（过去习惯）。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lab-card">
+      <div class="lab-title"><span class="lab-num">2</span>全西语仅有的 3 个未完成过去时不规则动词</div>
+      <table class="conj-table">
+        <thead><tr><th>人称</th><th>ser (是)</th><th>ir (去)</th><th>ver (看)</th></tr></thead>
+        <tbody>
+          <tr><td class="p-col">yo</td><td class="irreg-cell">era</td><td class="irreg-cell">iba</td><td class="irreg-cell">veía</td></tr>
+          <tr><td class="p-col">tú</td><td class="irreg-cell">eras</td><td class="irreg-cell">ibas</td><td class="irreg-cell">veías</td></tr>
+          <tr><td class="p-col">él/ella</td><td class="irreg-cell">era</td><td class="irreg-cell">iba</td><td class="irreg-cell">veía</td></tr>
+          <tr><td class="p-col">nosotros</td><td class="irreg-cell">éramos</td><td class="irreg-cell">íbamos</td><td class="irreg-cell">veíamos</td></tr>
+          <tr><td class="p-col">vosotros</td><td class="irreg-cell">erais</td><td class="irreg-cell">ibais</td><td class="irreg-cell">veíais</td></tr>
+          <tr><td class="p-col">ellos</td><td class="irreg-cell">eran</td><td class="irreg-cell">iban</td><td class="irreg-cell">veían</td></tr>
+        </tbody>
+      </table>
+      <div style="font-size:12px;color:#6B655E;margin-top:8px;">💡 除这 3 个外，西语所有动词的未完成过去时 100% 规则！背完这 3 个就通关一半过去时。</div>
+    </div>
+
+    <div class="lab-card">
+      <div class="lab-title"><span class="lab-num">3</span>简单过去时 8 大「词干突变王」（无重音词尾）</div>
+      <div style="font-size:12px;color:#6B655E;">统一套词尾：<b>-e, -iste, -o, -imos, -isteis, -ieron</b>（j 结尾用 -eron，无重音符！）</div>
+      <div class="stem-grid">
+        <div class="stem-pill">tener → <span>tuv-</span> (tuve)</div>
+        <div class="stem-pill">estar → <span>estuv-</span> (estuve)</div>
+        <div class="stem-pill">hacer → <span>hic-/hiz-</span> (hizo)</div>
+        <div class="stem-pill">poder → <span>pud-</span> (pude)</div>
+        <div class="stem-pill">poner → <span>pus-</span> (puse)</div>
+        <div class="stem-pill">saber → <span>sup-</span> (supe)</div>
+        <div class="stem-pill">venir → <span>vin-</span> (vine)</div>
+        <div class="stem-pill">decir → <span>dij-</span> (dijeron)</div>
+      </div>
+    </div>
+
+    <div class="lab-card">
+      <div class="lab-title"><span class="lab-num">4</span>规则动词词尾速记表（-ar / -er / -ir）</div>
+      <table class="conj-table">
+        <thead><tr><th>时态</th><th>-ar (hablar)</th><th>-er / -ir (comer/vivir)</th></tr></thead>
+        <tbody>
+          <tr><td class="p-col">现在时</td><td>-o, -as, -a, -amos, -áis, -an</td><td>-o, -es, -e, -emos/-imos, -éis/-ís, -en</td></tr>
+          <tr><td class="p-col">简单过去</td><td>-é, -aste, -ó, -amos, -asteis, -aron</td><td>-í, -iste, -ió, -imos, -isteis, -ieron</td></tr>
+          <tr><td class="p-col">未完成</td><td>-aba, -abas, -aba, -ábamos, -abais, -aban</td><td>-ía, -ías, -ía, -íamos, -íais, -ían</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 4: MISTAKES & BACKUP -->
+  <section id="tab-mistakes" class="panel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:16px;font-weight:800;">📌 自动错题本</div>
+        <button class="btn-pri" style="flex:0 0 auto;padding:6px 12px;font-size:12px;" id="drillMistakesBtn">立刻错题特训</button>
+      </div>
+      <div id="mistakesList"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:800;margin-bottom:4px;">💾 学习进度防丢失存档</div>
+      <div style="font-size:12px;color:var(--ink-muted);">纯本地离线运行，换手机或清缓存前可复制存档码保存。</div>
+      <textarea id="backupArea" class="backup-box" rows="3" placeholder="点击下方导出生成存档码，或粘贴旧存档码后点导入恢复…"></textarea>
+      <div class="btn-row">
+        <button class="btn-sec" id="exportBtn">一键导出存档码</button>
+        <button class="btn-pri" id="importBtn">导入恢复进度</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">卡卡西语工具箱 · 原创离线版 v1.0 · 遵循 RAE 标准 · 仅供个人学习使用</div>
+</div>
+
+<nav class="tabbar">
+  <button class="tab-btn active" data-tab="quiz"><span class="tab-icon">⚡</span>刷题闯关</button>
+  <button class="tab-btn" data-tab="table"><span class="tab-icon">📖</span>30词速查</button>
+  <button class="tab-btn" data-tab="lab"><span class="tab-icon">🧩</span>易错对比</button>
+  <button class="tab-btn" data-tab="mistakes"><span class="tab-icon">📌</span>错题存档</button>
+</nav>
+
+<script>
+const PERSONS = [
+  { key: 0, es: "yo", cn: "我" },
+  { key: 1, es: "tú", cn: "你" },
+  { key: 2, es: "él / ella / Ud.", cn: "他/她/您" },
+  { key: 3, es: "nosotros", cn: "我们" },
+  { key: 4, es: "vosotros", cn: "你们(西)" },
+  { key: 5, es: "ellos / Uds.", cn: "他们/诸位" }
+];
+
+const TENSE_META = {
+  presente: { name: "一般现在时", es: "Presente" },
+  preterito: { name: "简单过去时", es: "Pretérito Indefinido" },
+  imperfecto: { name: "未完成过去时", es: "Pretérito Imperfecto" }
+};
+
+// 30 high-frequency Spanish verbs x 3 tenses x 6 persons (540 RAE-verified forms)
+const VERBS = [
+  { inf:"hablar", cn:"说、讲", kind:"regular", tag:"规则 -ar",
+    presente:["hablo","hablas","habla","hablamos","habláis","hablan"],
+    preterito:["hablé","hablaste","habló","hablamos","hablasteis","hablaron"],
+    imperfecto:["hablaba","hablabas","hablaba","hablábamos","hablabais","hablaban"],
+    tip:"经典 -ar 规则模板！注意简单过去时 nosotros 的 hablamos 与现在时同形，靠时间状语区分。",
+    ex:"Ayer <strong>hablé</strong> con mi vecino en Madrid.｜昨天我在马德里和邻居聊了天。" },
+  { inf:"estudiar", cn:"学习", kind:"regular", tag:"规则 -ar",
+    presente:["estudio","estudias","estudia","estudiamos","estudiáis","estudian"],
+    preterito:["estudié","estudiaste","estudió","estudiamos","estudiasteis","estudiaron"],
+    imperfecto:["estudiaba","estudiabas","estudiaba","estudiábamos","estudiabais","estudiaban"],
+    tip:"完全规则 -ar 动词。简单过去时第一人称 estudié 与第三人称 estudió 切勿漏掉重音符！",
+    ex:"Antes <strong>estudiaba</strong> español cada noche.｜以前我每晚都学西班牙语。" },
+  { inf:"trabajar", cn:"工作", kind:"regular", tag:"规则 -ar",
+    presente:["trabajo","trabajas","trabaja","trabajamos","trabajáis","trabajan"],
+    preterito:["trabajé","trabajaste","trabajó","trabajamos","trabajasteis","trabajaron"],
+    imperfecto:["trabajaba","trabajabas","trabajaba","trabajábamos","trabajabais","trabajaban"],
+    tip:"高频日常规则 -ar 动词。未完成过去时全套带 -aba-，nosotros 的 trabajábamos 必加重音。",
+    ex:"El lunes <strong>trabajé</strong> diez horas.｜周一我工作了十个小时。" },
+  { inf:"comer", cn:"吃", kind:"regular", tag:"规则 -er",
+    presente:["como","comes","come","comemos","coméis","comen"],
+    preterito:["comí","comiste","comió","comimos","comisteis","comieron"],
+    imperfecto:["comía","comías","comía","comíamos","comíais","comían"],
+    tip:"最经典的 -er 规则范本！简单过去时 comí/comió 都有重音；未完成过去时 6 个人称全带 í。",
+    ex:"Anoche <strong>comí</strong> tapas cerca de Sol.｜昨晚我在太阳门附近吃了小吃。" },
+  { inf:"beber", cn:"喝", kind:"regular", tag:"规则 -er",
+    presente:["bebo","bebes","bebe","bebemos","bebéis","beben"],
+    preterito:["bebí","bebiste","bebió","bebimos","bebisteis","bebieron"],
+    imperfecto:["bebía","bebías","bebía","bebíamos","bebíais","bebían"],
+    tip:"与 comer 完全同模板。记住简单过去时 nosotros 是 bebimos（不是 bebemos）。",
+    ex:"Siempre <strong>bebía</strong> café con leche por la mañana.｜以前我早上总喝拿铁。" },
+  { inf:"vivir", cn:"居住、生活", kind:"regular", tag:"规则 -ir",
+    presente:["vivo","vives","vive","vivimos","vivís","viven"],
+    preterito:["viví","viviste","vivió","vivimos","vivisteis","vivieron"],
+    imperfecto:["vivía","vivías","vivía","vivíamos","vivíais","vivían"],
+    tip:"-ir 规则范本！过去时词尾与 -er 完全一致，唯一区别在现在时 nosotros(vivimos) / vosotros(vivís)。",
+    ex:"<strong>Viví</strong> dos años en Valencia.｜我在瓦伦西亚住了两年。" },
+  { inf:"escribir", cn:"写", kind:"regular", tag:"规则 -ir",
+    presente:["escribo","escribes","escribe","escribimos","escribís","escriben"],
+    preterito:["escribí","escribiste","escribió","escribimos","escribisteis","escribieron"],
+    imperfecto:["escribía","escribías","escribía","escribíamos","escribíais","escribían"],
+    tip:"三大基础时态完全规则（仅过去分词 escrito 不规则，现在/过去时放心套 -ir 模板）。",
+    ex:"Te <strong>escribí</strong> un mensaje ayer.｜我昨天给你发了条消息。" },
+  { inf:"abrir", cn:"打开", kind:"regular", tag:"规则 -ir",
+    presente:["abro","abres","abre","abrimos","abrís","abren"],
+    preterito:["abrí","abriste","abrió","abrimos","abristeis","abrieron"],
+    imperfecto:["abría","abrías","abría","abríamos","abríais","abrían"],
+    tip:"现在/简单过去/未完成过去全规则，记住 nosotros 的 abrimos 在现在时与简单过去时同形。",
+    ex:"La tienda <strong>abrió</strong> a las diez.｜这家店十点开门了。" },
+
+  { inf:"ser", cn:"是(本质/身份)", kind:"irregular", tag:"核心不规则",
+    presente:["soy","eres","es","somos","sois","son"],
+    preterito:["fui","fuiste","fue","fuimos","fuisteis","fueron"],
+    imperfecto:["era","eras","era","éramos","erais","eran"],
+    tip:"超级大魔王！简单过去时 fui/fue 与 ir 完全一样（均无重音符）；未完成过去时 era 是全西语 3 个不规则之一。",
+    ex:"La película <strong>fue</strong> increíble.｜那部电影太棒了。" },
+  { inf:"ir", cn:"去", kind:"irregular", tag:"核心不规则",
+    presente:["voy","vas","va","vamos","vais","van"],
+    preterito:["fui","fuiste","fue","fuimos","fuisteis","fueron"],
+    imperfecto:["iba","ibas","iba","íbamos","ibais","iban"],
+    tip:"三时态全不规则！简单过去时与 ser 同形（fui/fuiste/fue），未完成过去时 iba 必背（全西语仅 3 个不规则之一）。",
+    ex:"El domingo <strong>fui</strong> al mercado.｜周日我去了集市。" },
+  { inf:"estar", cn:"在、处于(状态)", kind:"irregular", tag:"核心不规则",
+    presente:["estoy","estás","está","estamos","estáis","están"],
+    preterito:["estuve","estuviste","estuvo","estuvimos","estuvisteis","estuvieron"],
+    imperfecto:["estaba","estabas","estaba","estábamos","estabais","estaban"],
+    tip:"现在时注意 4 个重音（estás/está/estáis/están）；简单过去时词干变 estuv- 且全套无重音符！",
+    ex:"Ayer <strong>estuve</strong> todo el día en casa.｜昨天我一整天都在家。" },
+  { inf:"tener", cn:"有", kind:"irregular", tag:"核心不规则",
+    presente:["tengo","tienes","tiene","tenemos","tenéis","tienen"],
+    preterito:["tuve","tuviste","tuvo","tuvimos","tuvisteis","tuvieron"],
+    imperfecto:["tenía","tenías","tenía","teníamos","teníais","tenían"],
+    tip:"现在时 yo 是 tengo，其余单数 e→ie；简单过去时词干变 tuv-，没有重音符（不是 tuvé）。",
+    ex:"No <strong>tuve</strong> tiempo para cocinar.｜我没时间做饭。" },
+  { inf:"hacer", cn:"做、制造", kind:"irregular", tag:"核心不规则",
+    presente:["hago","haces","hace","hacemos","hacéis","hacen"],
+    preterito:["hice","hiciste","hizo","hicimos","hicisteis","hicieron"],
+    imperfecto:["hacía","hacías","hacía","hacíamos","hacíais","hacían"],
+    tip:"高频陷阱！简单过去时第三人称单数是 hizo（c→z 保持读音，绝对不是 hico！）。",
+    ex:"¿Qué <strong>hiciste</strong> el fin de semana?｜你周末干嘛了？" },
+  { inf:"poder", cn:"能够、可以", kind:"irregular", tag:"核心不规则",
+    presente:["puedo","puedes","puede","podemos","podéis","pueden"],
+    preterito:["pude","pudiste","pudo","pudimos","pudisteis","pudieron"],
+    imperfecto:["podía","podías","podía","podíamos","podíais","podían"],
+    tip:"现在时 o→ue（鞋形变化，nosotros/vosotros 不变）；简单过去时词干变 pud-，常译为“设法做到/没能做到”。",
+    ex:"Al final no <strong>pude</strong> ir a la fiesta.｜最后我还是没能去派对。" },
+  { inf:"querer", cn:"想要、爱", kind:"irregular", tag:"核心不规则",
+    presente:["quiero","quieres","quiere","queremos","queréis","quieren"],
+    preterito:["quise","quisiste","quiso","quisimos","quisisteis","quisieron"],
+    imperfecto:["quería","querías","quería","queríamos","queríais","querían"],
+    tip:"简单过去时词干 quis-；注意 no quise 常表示“当时拒绝了”，而 no quería 表示“当时不想”。",
+    ex:"<strong>Quise</strong> llamarte pero me quedé sin batería.｜我本来想打给你，但手机没电了。" },
+  { inf:"decir", cn:"说、告诉", kind:"irregular", tag:"核心不规则",
+    presente:["digo","dices","dice","decimos","decís","dicen"],
+    preterito:["dije","dijiste","dijo","dijimos","dijisteis","dijeron"],
+    imperfecto:["decía","decías","decía","decíamos","decíais","decían"],
+    tip:"双重陷阱：现在时 digo + e→i；简单过去时词干 dij-，第三人称复数是 dijeron（没有 i，不是 dijieron！）。",
+    ex:"Me <strong>dijo</strong> que llegaba tarde.｜他告诉我他会晚到。" },
+  { inf:"saber", cn:"知道、会(技能)", kind:"irregular", tag:"核心不规则",
+    presente:["sé","sabes","sabe","sabemos","sabéis","saben"],
+    preterito:["supe","supiste","supo","supimos","supisteis","supieron"],
+    imperfecto:["sabía","sabías","sabía","sabíamos","sabíais","sabían"],
+    tip:"现在时 yo 是 sé（必加重音区分代词 se）；简单过去时 supe 常译为“当时得知/才发现”。",
+    ex:"Ayer <strong>supe</strong> la verdad.｜我昨天才知道真相。" },
+  { inf:"ver", cn:"看见、看", kind:"irregular", tag:"核心不规则",
+    presente:["veo","ves","ve","vemos","veis","ven"],
+    preterito:["vi","viste","vio","vimos","visteis","vieron"],
+    imperfecto:["veía","veías","veía","veíamos","veíais","veían"],
+    tip:"按 RAE 新规，vi 与 vio 均不加重音符！未完成过去时 veía 保留了 e（全西语仅 3 个不规则之一）。",
+    ex:"Te <strong>vi</strong> ayer en el metro.｜我昨天在地铁里看见你了。" },
+  { inf:"dar", cn:"给", kind:"irregular", tag:"核心不规则",
+    presente:["doy","das","da","damos","dais","dan"],
+    preterito:["di","diste","dio","dimos","disteis","dieron"],
+    imperfecto:["daba","dabas","daba","dábamos","dabais","daban"],
+    tip:"虽是 -ar 结尾，但简单过去时套用 -er/-ir 词尾（di/diste/dio，单音节无重音符）！",
+    ex:"Me <strong>dio</strong> su número de teléfono.｜他把电话号码给了我。" },
+  { inf:"venir", cn:"来", kind:"irregular", tag:"核心不规则",
+    presente:["vengo","vienes","viene","venimos","venís","vienen"],
+    preterito:["vine","viniste","vino","vinimos","vinisteis","vinieron"],
+    imperfecto:["venía","venías","venía","veníamos","veníais","venían"],
+    tip:"和 tener 是亲兄弟：现在时 vengo/vienes；简单过去时词干变 vin-（vino 也是“红酒”的拼写！）。",
+    ex:"Mis amigos <strong>vinieron</strong> a cenar.｜我朋友们来吃晚饭了。" },
+  { inf:"poner", cn:"放、摆", kind:"irregular", tag:"核心不规则",
+    presente:["pongo","pones","pone","ponemos","ponéis","ponen"],
+    preterito:["puse","pusiste","puso","pusimos","pusisteis","pusieron"],
+    imperfecto:["ponía","ponías","ponía","poníamos","poníais","ponían"],
+    tip:"现在时 yo 为 pongo（-go 动词家族）；简单过去时词干变 pus-，全套无重音符。",
+    ex:"<strong>Puse</strong> las llaves encima de la mesa.｜我把钥匙放桌上了。" },
+  { inf:"salir", cn:"出去、离开", kind:"irregular", tag:"-go 动词",
+    presente:["salgo","sales","sale","salimos","salís","salen"],
+    preterito:["salí","saliste","salió","salimos","salisteis","salieron"],
+    imperfecto:["salía","salías","salía","salíamos","salíais","salían"],
+    tip:"好消息：只有现在时 yo 是 salgo 不规则，简单过去时与未完成过去时 100% 规则！",
+    ex:"<strong>Salimos</strong> de casa muy temprano.｜我们一大早就出门了。" },
+  { inf:"dormir", cn:"睡觉", kind:"irregular", tag:"词干元音变化",
+    presente:["duermo","duermes","duerme","dormimos","dormís","duermen"],
+    preterito:["dormí","dormiste","durmió","dormimos","dormisteis","durmieron"],
+    imperfecto:["dormía","dormías","dormía","dormíamos","dormíais","dormían"],
+    tip:"重灾区！现在时 o→ue；简单过去时第三人称单复数变成 o→u（durmió / durmieron，别写成 dormió！）。",
+    ex:"Anoche no <strong>durmió</strong> nada bien.｜昨晚他一点没睡好。" },
+  { inf:"pedir", cn:"请求、点餐", kind:"irregular", tag:"词干元音变化",
+    presente:["pido","pides","pide","pedimos","pedís","piden"],
+    preterito:["pedí","pediste","pidió","pedimos","pedisteis","pidieron"],
+    imperfecto:["pedía","pedías","pedía","pedíamos","pedíais","pedían"],
+    tip:"西班牙餐厅点菜必用！现在时鞋形 e→i；简单过去时第三人称同样 e→i（pidió / pidieron）。",
+    ex:"<strong>Pedimos</strong> dos cafés y una tortilla.｜我们点了两杯咖啡和一份土豆蛋饼。" },
+  { inf:"sentir", cn:"感觉、抱歉", kind:"irregular", tag:"词干元音变化",
+    presente:["siento","sientes","siente","sentimos","sentís","sienten"],
+    preterito:["sentí","sentiste","sintió","sentimos","sentisteis","sintieron"],
+    imperfecto:["sentía","sentías","sentía","sentíamos","sentíais","sentían"],
+    tip:"Lo siento（抱歉）就来自它！简单过去时第三人称 e→i（sintió / sintieron）。",
+    ex:"En ese momento <strong>sintió</strong> mucho alivio.｜那一刻他感到如释重负。" },
+  { inf:"jugar", cn:"玩、踢球", kind:"irregular", tag:"词干+正字法",
+    presente:["juego","juegas","juega","jugamos","jugáis","juegan"],
+    preterito:["jugué","jugaste","jugó","jugamos","jugasteis","jugaron"],
+    imperfecto:["jugaba","jugabas","jugaba","jugábamos","jugabais","jugaban"],
+    tip:"全西语唯一 u→ue 动词！且简单过去时 yo 必须加 u 写成 jugué（否则 g 在 e 前会读成 h 音）。",
+    ex:"Ayer <strong>jugué</strong> al fútbol con amigos.｜昨天我和朋友踢球了。" },
+  { inf:"empezar", cn:"开始", kind:"irregular", tag:"词干+正字法",
+    presente:["empiezo","empiezas","empieza","empezamos","empezáis","empiezan"],
+    preterito:["empecé","empezaste","empezó","empezamos","empezasteis","empezaron"],
+    imperfecto:["empezaba","empezabas","empezaba","empezábamos","empezabais","empezaban"],
+    tip:"-zar 动词铁律：简单过去时 yo 的 z 必须改 c → empecé（西语极少出现 ze 组合）。",
+    ex:"<strong>Empecé</strong> a estudiar español este año.｜我今年开始学西班牙语的。" },
+  { inf:"volver", cn:"回来、返回", kind:"irregular", tag:"词干元音变化",
+    presente:["vuelvo","vuelves","vuelve","volvemos","volvéis","vuelven"],
+    preterito:["volví","volviste","volvió","volvimos","volvisteis","volvieron"],
+    imperfecto:["volvía","volvías","volvía","volvíamos","volvíais","volvían"],
+    tip:"现在时 o→ue（鞋形变化）；但简单过去时和未完成过去时完全规则（记住 -er 动词过去时不发生鞋形变化）！",
+    ex:"<strong>Volvimos</strong> a casa después de medianoche.｜我们半夜之后才回到家。" },
+  { inf:"conocer", cn:"认识、熟悉", kind:"irregular", tag:"-zco 动词",
+    presente:["conozco","conoces","conoce","conocemos","conocéis","conocen"],
+    preterito:["conocí","conociste","conoció","conocimos","conocisteis","conocieron"],
+    imperfecto:["conocía","conocías","conocía","conocíamos","conocíais","conocían"],
+    tip:"现在时 yo 是 conozco（-cer 动词规律）；简单过去时 conocí 常译为“初次结识/遇到”。",
+    ex:"<strong>Conocí</strong> a Ana en Barcelona.｜我是在巴塞罗那认识安娜的。" },
+  { inf:"llegar", cn:"到达", kind:"irregular", tag:"正字法 -gar",
+    presente:["llego","llegas","llega","llegamos","llegáis","llegan"],
+    preterito:["llegué","llegaste","llegó","llegamos","llegasteis","llegaron"],
+    imperfecto:["llegaba","llegabas","llegaba","llegábamos","llegabais","llegaban"],
+    tip:"-gar 动词必考坑：简单过去时 yo 必须插 u 写成 llegué，其余所有时态与人称完全规则！",
+    ex:"<strong>Llegué</strong> al aeropuerto con tiempo.｜我提前到了机场。" }
+];
+
+// State persistence
+const STORE_KEY = "kaka_es_verb_v1";
+let state = loadState();
+let filterTense = "all";
+let filterScope = "all";
+let quizMode = "choice"; // choice | spell
+let currentQ = null;
+let answered = false;
+let tableFilter = "all";
+let expandedVerb = "comer";
+
+function defaultState() {
+  return { done: 0, correct: 0, streak: 0, mistakes: {} };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return {
+      done: Number(parsed.done) || 0,
+      correct: Number(parsed.correct) || 0,
+      streak: Number(parsed.streak) || 0,
+      mistakes: parsed.mistakes && typeof parsed.mistakes === "object" ? parsed.mistakes : {}
+    };
+  } catch { return defaultState(); }
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+  renderStats();
+}
+function renderStats() {
+  document.getElementById("statDone").textContent = state.done;
+  const acc = state.done ? Math.round((state.correct / state.done) * 100) : 0;
+  document.getElementById("statAcc").textContent = acc + "%";
+  document.getElementById("statMistakes").textContent = Object.keys(state.mistakes).length;
+  document.getElementById("streakPill").textContent = "🔥 连对 " + state.streak;
+}
+
+function getCandidatePool() {
+  const tenses = filterTense === "all" ? ["presente","preterito","imperfecto"] : [filterTense];
+  if (filterScope === "mistakes") {
+    const items = [];
+    for (const key of Object.keys(state.mistakes)) {
+      const [inf, tense, pIdxStr] = key.split("|");
+      if (!tenses.includes(tense)) continue;
+      const v = VERBS.find(x => x.inf === inf);
+      if (v) items.push({ verb: v, tense, pIdx: Number(pIdxStr) });
+    }
+    return items;
+  }
+  const verbs = filterScope === "irreg" ? VERBS.filter(v => v.kind === "irregular") : VERBS;
+  const pool = [];
+  for (const v of verbs) {
+    for (const t of tenses) {
+      for (let p = 0; p < 6; p++) pool.push({ verb: v, tense: t, pIdx: p });
+    }
+  }
+  return pool;
+}
+
+function makeDistractors(verb, tense, pIdx, answer) {
+  const set = new Set([answer]);
+  // 1. Same verb same tense other persons
+  const sameForms = verb[tense].filter(f => f !== answer);
+  shuffle(sameForms);
+  for (const f of sameForms) { if (set.size < 3) set.add(f); }
+  // 2. Same verb other tenses same person
+  for (const ot of ["presente","preterito","imperfecto"]) {
+    if (ot !== tense && set.size < 4) set.add(verb[ot][pIdx]);
+  }
+  // 3. Fallback from other verbs
+  let guard = 0;
+  while (set.size < 4 && guard < 40) {
+    guard++;
+    const rv = VERBS[Math.floor(Math.random() * VERBS.length)];
+    set.add(rv[tense][pIdx]);
+  }
+  return shuffle(Array.from(set));
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickNextQuestion(forceExample) {
+  answered = false;
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "feedback";
+
+  if (forceExample) {
+    currentQ = forceExample;
+  } else {
+    const pool = getCandidatePool();
+    if (!pool.length) {
+      document.getElementById("qTense").textContent = "错题本已清空";
+      document.getElementById("qType").textContent = "太稳了";
+      document.getElementById("qInf").textContent = "¡Genial!";
+      document.getElementById("qCn").textContent = "当前筛选下没有待灭错题，切换全库继续刷吧";
+      document.getElementById("qPerson").textContent = "🎉 已全部掌握";
+      document.getElementById("choiceArea").innerHTML = "";
+      document.getElementById("spellArea").style.display = "none";
+      return;
+    }
+    currentQ = pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  const { verb, tense, pIdx } = currentQ;
+  const tm = TENSE_META[tense];
+  const ps = PERSONS[pIdx];
+  document.getElementById("qTense").textContent = tm.name + " · " + tm.es;
+  document.getElementById("qType").textContent = verb.tag;
+  document.getElementById("qInf").textContent = verb.inf;
+  document.getElementById("qCn").textContent = verb.cn;
+  document.getElementById("qPerson").textContent = ps.es + "（" + ps.cn + "）";
+
+  const ans = verb[tense][pIdx];
+  const choiceArea = document.getElementById("choiceArea");
+  const spellArea = document.getElementById("spellArea");
+
+  if (quizMode === "choice") {
+    choiceArea.style.display = "grid";
+    spellArea.style.display = "none";
+    const opts = makeDistractors(verb, tense, pIdx, ans);
+    choiceArea.innerHTML = "";
+    opts.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.textContent = opt;
+      btn.onclick = () => checkAnswer(opt, btn);
+      choiceArea.appendChild(btn);
+    });
+  } else {
+    choiceArea.style.display = "none";
+    spellArea.style.display = "block";
+    const inp = document.getElementById("spellInput");
+    inp.value = "";
+    inp.disabled = false;
+    inp.focus();
+  }
+}
+
+function checkAnswer(userVal, clickedBtn) {
+  if (answered || !currentQ) return;
+  answered = true;
+  const { verb, tense, pIdx } = currentQ;
+  const ans = verb[tense][pIdx];
+  const cleanUser = String(userVal || "").trim().toLowerCase();
+  const isOk = cleanUser === ans.toLowerCase();
+  const mKey = verb.inf + "|" + tense + "|" + pIdx;
+
+  state.done += 1;
+  if (isOk) {
+    state.correct += 1;
+    state.streak += 1;
+    if (state.mistakes[mKey]) {
+      state.mistakes[mKey].hits = (state.mistakes[mKey].hits || 0) + 1;
+      if (state.mistakes[mKey].hits >= 2) delete state.mistakes[mKey];
+    }
+  } else {
+    state.streak = 0;
+    state.mistakes[mKey] = {
+      inf: verb.inf, cn: verb.cn, tense, pIdx, ans,
+      count: (state.mistakes[mKey]?.count || 0) + 1,
+      hits: 0
+    };
+  }
+  saveState();
+
+  if (quizMode === "choice") {
+    const btns = document.querySelectorAll("#choiceArea .opt-btn");
+    btns.forEach(b => {
+      if (b.textContent === ans) b.classList.add("correct");
+      else if (b === clickedBtn && !isOk) b.classList.add("wrong");
+      b.disabled = true;
+    });
+  } else {
+    document.getElementById("spellInput").disabled = true;
+  }
+
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "feedback show " + (isOk ? "ok" : "bad");
+  document.getElementById("fbTitle").textContent = isOk ? "✅ 精准命中！" : "❌ 记住这个坑（已收进错题本）";
+  document.getElementById("fbAns").textContent = PERSONS[pIdx].es + " → " + ans;
+  document.getElementById("fbTip").textContent = "💡 " + verb.tip;
+  document.getElementById("fbEx").innerHTML = "🗣️ " + verb.ex;
+  renderMistakes();
+}
+
+function renderTable() {
+  const q = (document.getElementById("tableSearch").value || "").trim().toLowerCase();
+  const list = document.getElementById("tableList");
+  const filtered = VERBS.filter(v => {
+    if (tableFilter !== "all" && v.kind !== tableFilter) return false;
+    if (!q) return true;
+    return v.inf.includes(q) || v.cn.includes(q) || v.tag.toLowerCase().includes(q);
+  });
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-box">没搜到匹配动词，换个词试试～</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(v => {
+    const isOpen = expandedVerb === v.inf;
+    const rows = PERSONS.map((p, idx) => `
+      <tr>
+        <td class="p-col">${p.es}</td>
+        <td class="${v.kind === 'irregular' ? 'irreg-cell' : ''}">${v.presente[idx]}</td>
+        <td class="${v.kind === 'irregular' ? 'irreg-cell' : ''}">${v.preterito[idx]}</td>
+        <td>${v.imperfecto[idx]}</td>
+      </tr>`).join("");
+    return `
+      <div class="verb-item">
+        <div class="verb-item-head" onclick="toggleVerb('${v.inf}')">
+          <div>
+            <span class="verb-item-title">${v.inf}</span>
+            <span class="verb-item-cn">${v.cn}</span>
+          </div>
+          <span class="type-tag">${v.tag} ${isOpen ? '▲' : '▼'}</span>
+        </div>
+        ${isOpen ? `
+          <table class="conj-table">
+            <thead><tr><th>人称</th><th>现在时</th><th>简单过去</th><th>未完成</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div style="font-size:12px;color:#6B655E;margin-top:8px;">💡 ${v.tip}</div>
+          <div class="fb-ex" style="margin-top:6px;">🗣️ ${v.ex}</div>
+        ` : ''}
+      </div>`;
+  }).join("");
+}
+window.toggleVerb = function(inf) {
+  expandedVerb = expandedVerb === inf ? null : inf;
+  renderTable();
+};
+
+function renderMistakes() {
+  const box = document.getElementById("mistakesList");
+  const keys = Object.keys(state.mistakes);
+  if (!keys.length) {
+    box.innerHTML = '<div class="empty-box">目前零错题！去「刷题闯关」挑战一下简单过去时不规则大魔王吧～</div>';
+    return;
+  }
+  box.innerHTML = keys.map(k => {
+    const m = state.mistakes[k];
+    return `
+      <div class="mistake-item">
+        <div>
+          <div style="font-weight:800;font-size:15px;">${m.inf} <span style="font-size:12px;color:#6B655E;font-weight:500;">(${m.cn}) · ${TENSE_META[m.tense].name}</span></div>
+          <div style="font-size:13px;margin-top:2px;">${PERSONS[m.pIdx].es} → <strong style="color:var(--accent-dark);">${m.ans}</strong> <span style="font-size:11px;color:#9C9489;">(错 ${m.count} 次)</span></div>
+        </div>
+        <button class="chip" onclick="removeMistake('${k}')">已掌握</button>
+      </div>`;
+  }).join("");
+}
+window.removeMistake = function(k) {
+  delete state.mistakes[k];
+  saveState();
+  renderMistakes();
+};
+
+// Event bindings
+document.querySelectorAll("#tenseFilters .chip").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#tenseFilters .chip").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    filterTense = btn.dataset.tense;
+    pickNextQuestion();
+  };
+});
+document.querySelectorAll("#scopeFilters .chip").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#scopeFilters .chip").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    filterScope = btn.dataset.scope;
+    pickNextQuestion();
+  };
+});
+document.getElementById("modeChoiceBtn").onclick = () => {
+  quizMode = "choice";
+  document.getElementById("modeChoiceBtn").classList.add("active");
+  document.getElementById("modeSpellBtn").classList.remove("active");
+  pickNextQuestion(currentQ);
+};
+document.getElementById("modeSpellBtn").onclick = () => {
+  quizMode = "spell";
+  document.getElementById("modeSpellBtn").classList.add("active");
+  document.getElementById("modeChoiceBtn").classList.remove("active");
+  pickNextQuestion(currentQ);
+};
+document.getElementById("spellSubmitBtn").onclick = () => checkAnswer(document.getElementById("spellInput").value);
+document.getElementById("spellInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    if (!answered) checkAnswer(e.target.value);
+    else pickNextQuestion();
+  }
+});
+document.querySelectorAll("#accentKeys .acc-key").forEach(k => {
+  k.onclick = () => {
+    const inp = document.getElementById("spellInput");
+    inp.value += k.textContent;
+    inp.focus();
+  };
+});
+document.getElementById("nextBtn").onclick = () => pickNextQuestion();
+document.getElementById("tableSearch").oninput = renderTable;
+document.querySelectorAll("#tableFilters .chip").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#tableFilters .chip").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    tableFilter = btn.dataset.tfilter;
+    renderTable();
+  };
+});
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    const target = btn.dataset.tab;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + target).classList.add("active");
+  };
+});
+document.getElementById("drillMistakesBtn").onclick = () => {
+  filterScope = "mistakes";
+  document.querySelectorAll("#scopeFilters .chip").forEach(b => b.classList.toggle("active", b.dataset.scope === "mistakes"));
+  document.querySelector('.tab-btn[data-tab="quiz"]').click();
+  pickNextQuestion();
+};
+document.getElementById("exportBtn").onclick = () => {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  const area = document.getElementById("backupArea");
+  area.value = code;
+  area.select();
+  try { navigator.clipboard.writeText(code); } catch {}
+  alert("存档码已生成（并尝试复制到剪贴板），请妥善保存到备忘录！");
+};
+document.getElementById("importBtn").onclick = () => {
+  try {
+    const raw = document.getElementById("backupArea").value.trim();
+    const obj = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    state = {
+      done: Number(obj.done) || 0,
+      correct: Number(obj.correct) || 0,
+      streak: Number(obj.streak) || 0,
+      mistakes: obj.mistakes || {}
+    };
+    saveState();
+    renderMistakes();
+    alert("进度已成功恢复！");
+  } catch {
+    alert("存档码格式不对，请检查是否复制完整。");
+  }
+};
+
+// Init with high-recognition verb `comer` preterito for instant first impression
+renderStats();
+renderTable();
+renderMistakes();
+pickNextQuestion({ verb: VERBS.find(v => v.inf === "hacer"), tense: "preterito", pIdx: 2 });
+</script>
+</body>
+</html>
