@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#D9532F" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="西语变位" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
 <title>西语动词变位死磕神器 v1.0｜卡卡西语工具箱</title>
 <style>
   :root {
@@ -1289,6 +1295,19 @@ renderStats();
 renderTable();
 renderMistakes();
 pickNextQuestion({ verb: VERBS.find(v => v.inf === "hacer"), tense: "preterito", pIdx: 2 });
+
+// PWA Offline Support: cache all app assets on first load so Airplane Mode / Subway works 100% offline!
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      const sub = document.querySelector('.brand-sub');
+      if (sub && !sub.dataset.pwaTagged) {
+        sub.dataset.pwaTagged = '1';
+        sub.textContent = sub.textContent + ' · 已就绪（添加到主屏幕可离线刷）';
+      }
+    }).catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
