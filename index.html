@@ -9,7 +9,17 @@
 <meta name="apple-mobile-web-app-title" content="西语变位" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icon-192.png" />
-<title>西语动词变位死磕神器 v2.0｜卡卡西语工具箱</title>
+<title>西语动词变位死磕神器 v2.1｜卡卡西语工具箱</title>
+<script>
+// 首屏前先定主题，避免深浅色切换时的白闪（FOUC）
+(function () {
+  try {
+    var m = localStorage.getItem("kaka_es_theme_v1") || "auto";
+    var dark = m === "dark" || (m === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  } catch (e) {}
+})();
+</script>
 <style>
   :root {
     --bg: #FAF8F4;
@@ -29,6 +39,47 @@
     --border: #E8E2D7;
     --radius: 16px;
     --shadow: 0 6px 20px rgba(28, 25, 23, 0.06);
+    --tabbar-bg: rgba(255, 255, 255, 0.96);
+    --float-bg: rgba(255, 255, 255, 0.75);
+    --ink-faint: #9C9489;
+    --border-strong: #C7BFB2;
+    --border-dash: #EFEAE2;
+    --teal-border: #C6E3DE;
+    --ok-border: #BFE0DA;
+    --bad-border: #F2C4C4;
+    --gold-ink: #9A6408;
+    --gold-border: #F2DCAA;
+    --spell-focus-bg: #FFFFFF;
+  }
+  /* 深色主题：只覆盖变量，所有组件自动跟随 */
+  html[data-theme="dark"] {
+    --bg: #16130F;
+    --surface: #221E19;
+    --surface-soft: #2C271F;
+    --ink: #F2ECE2;
+    --ink-muted: #A8A096;
+    --ink-faint: #7A7268;
+    --accent: #E8724B;
+    --accent-soft: #3A241C;
+    --accent-dark: #F29B78;
+    --teal: #4FD1BE;
+    --teal-soft: #173B36;
+    --gold: #E0B24A;
+    --gold-soft: #3A2F14;
+    --gold-ink: #E0B24A;
+    --gold-border: #5A4A1C;
+    --danger: #F08A8A;
+    --danger-soft: #3B1D1D;
+    --border: #3A342B;
+    --border-strong: #4A443A;
+    --border-dash: #2E2A22;
+    --teal-border: #2C5B54;
+    --ok-border: #2E6B60;
+    --bad-border: #6E3333;
+    --tabbar-bg: rgba(28, 24, 19, 0.94);
+    --float-bg: rgba(255, 255, 255, 0.06);
+    --spell-focus-bg: #221E19;
+    --shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -79,8 +130,8 @@
   }
   .streak-pill {
     background: var(--gold-soft);
-    color: #9A6408;
-    border: 1px solid #F2DCAA;
+    color: var(--gold-ink);
+    border: 1px solid var(--gold-border);
     padding: 6px 11px;
     border-radius: 999px;
     font-size: 12px;
@@ -140,7 +191,7 @@
   }
   .chip.active {
     background: var(--ink);
-    color: #fff;
+    color: var(--bg);
     border-color: var(--ink);
   }
   .chip.accent.active {
@@ -218,7 +269,7 @@
     margin-top: 12px;
     background: var(--teal-soft);
     color: var(--teal);
-    border: 1px solid #C6E3DE;
+    border: 1px solid var(--teal-border);
     padding: 6px 16px;
     border-radius: 999px;
     font-size: 15px;
@@ -240,7 +291,7 @@
     cursor: pointer;
     transition: all .15s;
   }
-  .opt-btn:hover { border-color: #C7BFB2; }
+  .opt-btn:hover { border-color: var(--border-strong); }
   .opt-btn.correct {
     background: var(--teal-soft);
     border-color: var(--teal);
@@ -267,7 +318,7 @@
     background: var(--bg);
     color: var(--ink);
   }
-  .spell-input:focus { border-color: var(--accent); background: #fff; }
+  .spell-input:focus { border-color: var(--accent); background: var(--spell-focus-bg); }
   .submit-btn {
     background: var(--accent);
     color: #fff;
@@ -303,8 +354,8 @@
     display: none;
   }
   .feedback.show { display: block; }
-  .feedback.ok { background: var(--teal-soft); border: 1px solid #BFE0DA; }
-  .feedback.bad { background: var(--danger-soft); border: 1px solid #F2C4C4; }
+  .feedback.ok { background: var(--teal-soft); border: 1px solid var(--ok-border); }
+  .feedback.bad { background: var(--danger-soft); border: 1px solid var(--bad-border); }
   .fb-head {
     font-size: 15px;
     font-weight: 800;
@@ -319,7 +370,7 @@
     line-height: 1.55;
   }
   .fb-ex {
-    background: rgba(255,255,255,0.75);
+    background: var(--float-bg);
     padding: 8px 10px;
     border-radius: 8px;
     font-size: 12.5px;
@@ -328,7 +379,7 @@
   .fb-ex strong { color: var(--accent-dark); }
   .fb-conj {
     margin-top: 8px;
-    background: rgba(255,255,255,0.75);
+    background: var(--float-bg);
     padding: 8px 10px;
     border-radius: 8px;
   }
@@ -389,7 +440,7 @@
     width: 100%;
     margin-top: 10px;
     background: var(--ink);
-    color: #fff;
+    color: var(--bg);
     border: none;
     border-radius: 10px;
     padding: 11px;
@@ -447,7 +498,7 @@
   }
   .conj-table td {
     padding: 6px 4px;
-    border-bottom: 1px dashed #EFEAE2;
+    border-bottom: 1px dashed var(--border-dash);
     font-weight: 600;
   }
   .conj-table td.p-col { color: var(--ink-muted); font-weight: 500; font-size: 11.5px; }
@@ -558,7 +609,7 @@
   .footer-note {
     text-align: center;
     font-size: 11px;
-    color: #9C9489;
+    color: var(--ink-faint);
     margin-top: 18px;
     padding-bottom: 10px;
   }
@@ -569,11 +620,11 @@
     bottom: 0;
     width: 100%;
     max-width: 480px;
-    background: rgba(255,255,255,0.96);
+    background: var(--tabbar-bg);
     backdrop-filter: blur(8px);
     border-top: 1px solid var(--border);
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     padding: 6px 4px 10px;
     z-index: 20;
   }
@@ -599,6 +650,54 @@
     padding: 28px 14px;
     color: var(--ink-muted);
     font-size: 13.5px;
+  }
+  /* 学习看板 */
+  .dash-bar { margin-bottom: 11px; }
+  .dash-bar:last-child { margin-bottom: 0; }
+  .dash-bar-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .dash-bar-track {
+    height: 9px;
+    background: var(--surface-soft);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .dash-bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width .35s ease;
+  }
+  .heat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 6px;
+  }
+  .heat-cell {
+    border-radius: 9px;
+    padding: 7px 5px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .heat-inf { display: block; font-size: 11.5px; font-weight: 800; line-height: 1.2; }
+  .heat-pct { display: block; font-size: 11px; font-weight: 700; opacity: .92; margin-top: 2px; }
+  .heat-legend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .heat-legend .lg-bar {
+    flex: 1;
+    height: 8px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, hsl(0,62%,42%), hsl(70,62%,42%), hsl(140,62%,42%));
   }
 </style>
 </head>
@@ -705,12 +804,12 @@
         <div class="vs-box">
           <h4>简单过去时 (Indefinido)</h4>
           <div><b>核心画面：</b>拍照“咔嚓”一下，已完成的一次性动作。</div>
-          <div style="margin-top:6px;color:#6B655E;">例：Ayer <b>comí</b> paella.<br/>昨天我吃了海鲜饭（吃完了）。</div>
+          <div style="margin-top:6px;color:var(--ink-muted);">例：Ayer <b>comí</b> paella.<br/>昨天我吃了海鲜饭（吃完了）。</div>
         </div>
         <div class="vs-box teal">
           <h4>未完成过去时 (Imperfecto)</h4>
           <div><b>核心画面：</b>录像机背景，过去习惯、状态、正在发生。</div>
-          <div style="margin-top:6px;color:#6B655E;">例：Antes <b>comía</b> mucho pan.<br/>以前我常吃很多面包（过去习惯）。</div>
+          <div style="margin-top:6px;color:var(--ink-muted);">例：Antes <b>comía</b> mucho pan.<br/>以前我常吃很多面包（过去习惯）。</div>
         </div>
       </div>
     </div>
@@ -728,12 +827,12 @@
           <tr><td class="p-col">ellos</td><td class="irreg-cell">eran</td><td class="irreg-cell">iban</td><td class="irreg-cell">veían</td></tr>
         </tbody>
       </table>
-      <div style="font-size:12px;color:#6B655E;margin-top:8px;">💡 除这 3 个外，西语所有动词的未完成过去时 100% 规则！背完这 3 个就通关一半过去时。</div>
+      <div style="font-size:12px;color:var(--ink-muted);margin-top:8px;">💡 除这 3 个外，西语所有动词的未完成过去时 100% 规则！背完这 3 个就通关一半过去时。</div>
     </div>
 
     <div class="lab-card">
       <div class="lab-title"><span class="lab-num">3</span>简单过去时 9 大「词干突变王」（无重音词尾）</div>
-      <div style="font-size:12px;color:#6B655E;">统一套词尾：<b>-e, -iste, -o, -imos, -isteis, -ieron</b>（j 结尾用 -eron，无重音符！）</div>
+      <div style="font-size:12px;color:var(--ink-muted);">统一套词尾：<b>-e, -iste, -o, -imos, -isteis, -ieron</b>（j 结尾用 -eron，无重音符！）</div>
       <div class="stem-grid">
         <div class="stem-pill">tener → <span>tuv-</span> (tuve)</div>
         <div class="stem-pill">estar → <span>estuv-</span> (estuve)</div>
@@ -781,7 +880,25 @@
     </div>
   </section>
 
-  <!-- TAB 5: SETTINGS -->
+  <!-- TAB 5: DASHBOARD -->
+  <section id="tab-dashboard" class="panel">
+    <div class="card">
+      <div style="font-size:16px;font-weight:800;margin-bottom:4px;">📊 学习看板</div>
+      <div style="font-size:12px;color:var(--ink-muted);margin-bottom:10px;">按动词 / 时态统计正确率。越绿越稳，越红越该重点攻。</div>
+      <div id="dashSummary"></div>
+    </div>
+    <div class="card">
+      <div class="lab-title" style="margin-bottom:10px;">📚 按时态正确率</div>
+      <div id="dashTense"></div>
+    </div>
+    <div class="card">
+      <div class="lab-title" style="margin-bottom:10px;">🔥 按动词热力图</div>
+      <div class="heat-grid" id="heatGrid"></div>
+      <div class="heat-legend"><span>0%</span><span class="lg-bar"></span><span>100%</span></div>
+    </div>
+  </section>
+
+  <!-- TAB 6: SETTINGS -->
   <section id="tab-settings" class="panel">
     <div class="card">
       <div style="font-size:16px;font-weight:800;margin-bottom:8px;">🔊 发音设置</div>
@@ -797,16 +914,27 @@
         <button class="btn-pri" id="testVoiceBtn">▶ 试听</button>
       </div>
     </div>
+
+    <div class="card">
+      <div style="font-size:16px;font-weight:800;margin-bottom:8px;">🎨 外观</div>
+      <div style="font-size:12px;color:var(--ink-muted);margin-bottom:6px;">夜间学习建议用深色，护眼省电；「跟随系统」会随手机自动切换。</div>
+      <div class="mode-switch" id="themeSwitch" style="grid-template-columns:repeat(3,1fr);margin-bottom:0;">
+        <button class="mode-btn" data-theme-mode="auto">跟随系统</button>
+        <button class="mode-btn" data-theme-mode="light">浅色</button>
+        <button class="mode-btn" data-theme-mode="dark">深色</button>
+      </div>
+    </div>
   </section>
 
-  <div class="footer-note">卡卡西语工具箱 · 原创离线版 v2.0 · 遵循 RAE 标准 · 仅供个人学习使用</div>
+  <div class="footer-note">卡卡西语工具箱 · 原创离线版 v2.1 · 遵循 RAE 标准 · 仅供个人学习使用</div>
 </div>
 
 <nav class="tabbar">
-  <button class="tab-btn active" data-tab="quiz"><span class="tab-icon">⚡</span>刷题闯关</button>
-  <button class="tab-btn" data-tab="table"><span class="tab-icon">📖</span>30词速查</button>
-  <button class="tab-btn" data-tab="lab"><span class="tab-icon">🧩</span>易错对比</button>
-  <button class="tab-btn" data-tab="mistakes"><span class="tab-icon">📌</span>错题存档</button>
+  <button class="tab-btn active" data-tab="quiz"><span class="tab-icon">⚡</span>刷题</button>
+  <button class="tab-btn" data-tab="table"><span class="tab-icon">📖</span>词库</button>
+  <button class="tab-btn" data-tab="lab"><span class="tab-icon">🧩</span>对比</button>
+  <button class="tab-btn" data-tab="mistakes"><span class="tab-icon">📌</span>错题</button>
+  <button class="tab-btn" data-tab="dashboard"><span class="tab-icon">📊</span>看板</button>
   <button class="tab-btn" data-tab="settings"><span class="tab-icon">⚙️</span>设置</button>
 </nav>
 
@@ -1064,6 +1192,40 @@ function buildExample(verb, tense, pIdx) {
   };
 }
 
+// ===== 主题：跟随系统 / 浅色 / 深色 =====
+const THEME_KEY = "kaka_es_theme_v1";
+let themeMode = "auto"; // auto | light | dark
+const mqDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+function resolveTheme() {
+  return themeMode === "auto" ? (mqDark && mqDark.matches ? "dark" : "light") : themeMode;
+}
+function applyTheme() {
+  const t = resolveTheme();
+  document.documentElement.setAttribute("data-theme", t);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", t === "dark" ? "#16130F" : "#D9532F");
+  document.querySelectorAll("#themeSwitch .mode-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.themeMode === themeMode);
+  });
+}
+function loadTheme() {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    if (t === "light" || t === "dark" || t === "auto") themeMode = t;
+  } catch {}
+  applyTheme();
+}
+function setTheme(mode) {
+  themeMode = mode;
+  try { localStorage.setItem(THEME_KEY, mode); } catch {}
+  applyTheme();
+}
+if (mqDark) {
+  const onMq = () => { if (themeMode === "auto") applyTheme(); };
+  if (mqDark.addEventListener) mqDark.addEventListener("change", onMq);
+  else if (mqDark.addListener) mqDark.addListener(onMq);
+}
+
 // ===== 西语发音（浏览器原生 TTS；Google/Apple 已升级为神经音色）=====
 const VOICE_KEY = "kaka_es_voice_v1";
 let voiceList = [];          // 可用西语音色
@@ -1141,7 +1303,7 @@ let tableFilter = "all";
 let expandedVerb = "comer";
 
 function defaultState() {
-  return { done: 0, correct: 0, streak: 0, mistakes: {} };
+  return { done: 0, correct: 0, streak: 0, mistakes: {}, byVerb: {}, byTense: {} };
 }
 function sanitizeMistakes(raw) {
   const out = {};
@@ -1163,6 +1325,18 @@ function sanitizeMistakes(raw) {
   }
   return out;
 }
+function sanitizeStatMap(raw, allowed) {
+  const out = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const k of Object.keys(raw)) {
+    if (allowed && allowed.indexOf(k) === -1) continue;
+    const v = raw[k] || {};
+    const d = Math.max(0, Number(v.d) || 0);
+    const c = Math.min(d, Math.max(0, Number(v.c) || 0));
+    if (d > 0) out[k] = { d, c };
+  }
+  return out;
+}
 function loadState() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
@@ -1172,13 +1346,16 @@ function loadState() {
       done: Number(parsed.done) || 0,
       correct: Number(parsed.correct) || 0,
       streak: Number(parsed.streak) || 0,
-      mistakes: sanitizeMistakes(parsed.mistakes)
+      mistakes: sanitizeMistakes(parsed.mistakes),
+      byVerb: sanitizeStatMap(parsed.byVerb, VERBS.map(v => v.inf)),
+      byTense: sanitizeStatMap(parsed.byTense, ["presente", "preterito", "imperfecto"])
     };
   } catch { return defaultState(); }
 }
 function saveState() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
   renderStats();
+  renderDashboard();
 }
 function renderStats() {
   document.getElementById("statDone").textContent = state.done;
@@ -1186,6 +1363,47 @@ function renderStats() {
   document.getElementById("statAcc").textContent = acc + "%";
   document.getElementById("statMistakes").textContent = Object.keys(state.mistakes).length;
   document.getElementById("streakPill").textContent = "🔥 连对 " + state.streak;
+}
+
+// ===== 学习看板：按动词 / 时态统计正确率 =====
+function recordStat(inf, tense, isOk) {
+  const bv = state.byVerb[inf] || (state.byVerb[inf] = { d: 0, c: 0 });
+  const bt = state.byTense[tense] || (state.byTense[tense] = { d: 0, c: 0 });
+  bv.d++; if (isOk) bv.c++;
+  bt.d++; if (isOk) bt.c++;
+}
+function pctOf(s) { return s && s.d ? Math.round((s.c / s.d) * 100) : null; }
+function heatColor(pct) { return "hsl(" + Math.round((pct / 100) * 140) + ", 62%, 42%)"; }
+function renderDashboard() {
+  const sum = document.getElementById("dashSummary");
+  const tenseBox = document.getElementById("dashTense");
+  const grid = document.getElementById("heatGrid");
+  if (!sum || !tenseBox || !grid) return;
+  const trained = Object.keys(state.byVerb).filter(k => state.byVerb[k].d > 0).length;
+  const acc = state.done ? Math.round((state.correct / state.done) * 100) : 0;
+  sum.innerHTML =
+    '<div class="stats-row" style="margin-bottom:0;">' +
+      '<div class="stat-card"><div class="stat-num">' + state.done + '</div><div class="stat-label">累计刷题</div></div>' +
+      '<div class="stat-card"><div class="stat-num teal">' + acc + '%</div><div class="stat-label">总正确率</div></div>' +
+      '<div class="stat-card"><div class="stat-num accent">' + trained + '/30</div><div class="stat-label">已练动词</div></div>' +
+    '</div>';
+  tenseBox.innerHTML = ["presente", "preterito", "imperfecto"].map(t => {
+    const p = pctOf(state.byTense[t]);
+    const color = p === null ? "transparent" : heatColor(p);
+    return '<div class="dash-bar">' +
+      '<div class="dash-bar-top"><span>' + TENSE_META[t].name + '</span><span>' + (p === null ? "暂无数据" : p + "%") + '</span></div>' +
+      '<div class="dash-bar-track"><div class="dash-bar-fill" style="width:' + (p === null ? 0 : p) + '%;background:' + color + ';"></div></div>' +
+    '</div>';
+  }).join("");
+  grid.innerHTML = VERBS.map(v => {
+    const p = pctOf(state.byVerb[v.inf]);
+    const bg = p === null ? "var(--surface-soft)" : heatColor(p);
+    const fg = p === null ? "var(--ink-faint)" : "#fff";
+    return '<div class="heat-cell" style="background:' + bg + ';color:' + fg + ';">' +
+      '<span class="heat-inf">' + v.inf + '</span>' +
+      '<span class="heat-pct">' + (p === null ? "—" : p + "%") + '</span>' +
+    '</div>';
+  }).join("");
 }
 
 function getCandidatePool() {
@@ -1324,6 +1542,7 @@ function checkAnswer(userVal, clickedBtn) {
       hits: 0
     };
   }
+  recordStat(verb.inf, tense, isOk);
   saveState();
 
   if (quizMode === "choice") {
@@ -1399,7 +1618,7 @@ function renderTable() {
             <thead><tr><th>人称</th><th>现在时</th><th>简单过去</th><th>未完成</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
-          <div style="font-size:12px;color:#6B655E;margin-top:8px;">💡 ${v.tip}</div>
+          <div style="font-size:12px;color:var(--ink-muted);margin-top:8px;">💡 ${v.tip}</div>
           <div class="fb-ex" style="margin-top:6px;">🗣️ ${v.ex}</div>
         ` : ''}
       </div>`;
@@ -1422,8 +1641,8 @@ function renderMistakes() {
     return `
       <div class="mistake-item">
         <div>
-          <div style="font-weight:800;font-size:15px;">${m.inf} <span style="font-size:12px;color:#6B655E;font-weight:500;">(${m.cn}) · ${TENSE_META[m.tense].name}</span></div>
-          <div style="font-size:13px;margin-top:2px;">${PERSONS[m.pIdx].es} → <strong style="color:var(--accent-dark);">${m.ans}</strong> <span style="font-size:11px;color:#9C9489;">(错 ${m.count} 次)</span></div>
+          <div style="font-weight:800;font-size:15px;">${m.inf} <span style="font-size:12px;color:var(--ink-muted);font-weight:500;">(${m.cn}) · ${TENSE_META[m.tense].name}</span></div>
+          <div style="font-size:13px;margin-top:2px;">${PERSONS[m.pIdx].es} → <strong style="color:var(--accent-dark);">${m.ans}</strong> <span style="font-size:11px;color:var(--ink-faint);">(错 ${m.count} 次)</span></div>
         </div>
         <button class="chip" onclick="removeMistake('${k}')">已掌握</button>
       </div>`;
@@ -1496,7 +1715,12 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.classList.add("active");
     document.getElementById("tab-" + target).classList.add("active");
     if (target === "settings") loadVoiceList();
+    if (target === "dashboard") renderDashboard();
   };
+});
+// 外观主题
+document.querySelectorAll("#themeSwitch .mode-btn").forEach(b => {
+  b.onclick = () => setTheme(b.dataset.themeMode);
 });
 // 发音设置
 document.getElementById("voiceSelect").onchange = (e) => {
@@ -1535,7 +1759,9 @@ document.getElementById("importBtn").onclick = () => {
       done: Number(obj.done) || 0,
       correct: Number(obj.correct) || 0,
       streak: Number(obj.streak) || 0,
-      mistakes: sanitizeMistakes(obj.mistakes)
+      mistakes: sanitizeMistakes(obj.mistakes),
+      byVerb: sanitizeStatMap(obj.byVerb, VERBS.map(v => v.inf)),
+      byTense: sanitizeStatMap(obj.byTense, ["presente", "preterito", "imperfecto"])
     };
     saveState();
     renderMistakes();
@@ -1549,9 +1775,11 @@ document.getElementById("importBtn").onclick = () => {
 renderStats();
 renderTable();
 renderMistakes();
+renderDashboard();
 pickNextQuestion({ verb: VERBS.find(v => v.inf === "hacer"), tense: "preterito", pIdx: 2 });
 
-// 预取西语发音音色（Android/iOS 上音色列表异步就绪）
+// 主题 + 预取西语发音音色（Android/iOS 上音色列表异步就绪）
+loadTheme();
 loadVoiceSettings();
 rateRange.value = speechRate;
 rateVal.textContent = speechRate.toFixed(2);
