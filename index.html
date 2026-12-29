@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="西语变位" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icon-192.png" />
-<title>西语动词变位死磕神器 v1.0｜卡卡西语工具箱</title>
+<title>西语动词变位死磕神器 v2.0｜卡卡西语工具箱</title>
 <style>
   :root {
     --bg: #FAF8F4;
@@ -326,6 +326,65 @@
     color: var(--ink);
   }
   .fb-ex strong { color: var(--accent-dark); }
+  .fb-conj {
+    margin-top: 8px;
+    background: rgba(255,255,255,0.75);
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+  .cs-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .cs-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .cs-item {
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 3px 7px;
+    color: var(--ink);
+  }
+  .cs-item b {
+    color: var(--ink-muted);
+    font-weight: 700;
+    margin-right: 3px;
+    font-size: 10.5px;
+  }
+  .cs-item.cs-current {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-dark);
+  }
+  .cs-item.cs-current b { color: var(--accent-dark); }
+  @keyframes popIn { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  @keyframes shakeX { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+  .opt-btn.correct { animation: popIn .35s ease; }
+  .opt-btn.wrong { animation: shakeX .4s ease; }
+  .fb-ex-cn {
+    margin-top: 4px;
+    color: var(--ink-muted);
+    font-size: 12.5px;
+  }
+  .speak-btn {
+    margin-top: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--accent-dark);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .speak-btn:active { transform: scale(.96); }
   .next-btn {
     width: 100%;
     margin-top: 10px;
@@ -514,7 +573,7 @@
     backdrop-filter: blur(8px);
     border-top: 1px solid var(--border);
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     padding: 6px 4px 10px;
     z-index: 20;
   }
@@ -621,6 +680,7 @@
         </div>
         <div class="fb-tip" id="fbTip"></div>
         <div class="fb-ex" id="fbEx"></div>
+        <div class="fb-conj" id="fbConj"></div>
         <button class="next-btn" id="nextBtn">下一题 →</button>
       </div>
     </div>
@@ -721,7 +781,25 @@
     </div>
   </section>
 
-  <div class="footer-note">卡卡西语工具箱 · 原创离线版 v1.0 · 遵循 RAE 标准 · 仅供个人学习使用</div>
+  <!-- TAB 5: SETTINGS -->
+  <section id="tab-settings" class="panel">
+    <div class="card">
+      <div style="font-size:16px;font-weight:800;margin-bottom:8px;">🔊 发音设置</div>
+      <div style="font-size:12px;color:var(--ink-muted);margin-bottom:6px;">音色来自手机/系统的语音库（Google、Apple 现为近似真人的神经音色）。换设备或更新系统语音包后，这里会自动出现更多音色。</div>
+      <label style="font-size:12px;color:var(--ink-muted);font-weight:700;">音色（西语）</label>
+      <select id="voiceSelect" class="search-input" style="margin-top:6px;"></select>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;">
+        <span style="font-size:12px;color:var(--ink-muted);white-space:nowrap;">语速</span>
+        <input type="range" id="rateRange" min="0.6" max="1.2" step="0.05" style="flex:1;" />
+        <span id="rateVal" style="font-size:12px;font-weight:700;min-width:34px;text-align:right;">0.95</span>
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn-pri" id="testVoiceBtn">▶ 试听</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">卡卡西语工具箱 · 原创离线版 v2.0 · 遵循 RAE 标准 · 仅供个人学习使用</div>
 </div>
 
 <nav class="tabbar">
@@ -729,6 +807,7 @@
   <button class="tab-btn" data-tab="table"><span class="tab-icon">📖</span>30词速查</button>
   <button class="tab-btn" data-tab="lab"><span class="tab-icon">🧩</span>易错对比</button>
   <button class="tab-btn" data-tab="mistakes"><span class="tab-icon">📌</span>错题存档</button>
+  <button class="tab-btn" data-tab="settings"><span class="tab-icon">⚙️</span>设置</button>
 </nav>
 
 <script>
@@ -932,6 +1011,123 @@ const VERBS = [
     ex:"<strong>Llegué</strong> al aeropuerto con tiempo.｜我提前到了机场。" }
 ];
 
+// 例句拼装：按「当前题目」的动词+时态+人称动态生成，确保高亮的变位就是所考的那一个
+// phrase = 句中其余成分（可套用于 6 个人称），adv = 各时态时间状语（可单独覆盖）
+const EXAMPLE_FRAMES = {
+  hablar:   { phrase: "con unos amigos", cn: "跟几个朋友聊天" },
+  estudiar: { phrase: "español", cn: "学西班牙语" },
+  trabajar: { phrase: "muchas horas", cn: "工作很多小时" },
+  comer:    { phrase: "en un restaurante", cn: "在一家餐馆吃饭" },
+  beber:    { phrase: "café por la mañana", cn: "早上喝咖啡" },
+  vivir:    { phrase: "en Madrid", cn: "住在马德里", adv: { preterito: { es: "El año pasado", cn: "去年" } } },
+  escribir: { phrase: "mensajes", cn: "写消息" },
+  abrir:    { phrase: "la ventana", cn: "打开窗户" },
+  ser:      { phrase: "muy amable", cn: "非常友善" },
+  ir:       { phrase: "al trabajo", cn: "去上班" },
+  estar:    { phrase: "en casa por la tarde", cn: "下午在家" },
+  tener:    { phrase: "mucho trabajo", cn: "有很多工作" },
+  hacer:    { phrase: "la comida", cn: "做饭" },
+  poder:    { phrase: "descansar un rato", cn: "能休息一会儿" },
+  querer:   { phrase: "ir a la fiesta", cn: "想去派对" },
+  decir:    { phrase: "la verdad", cn: "说实话" },
+  saber:    { phrase: "la respuesta", cn: "知道答案" },
+  ver:      { phrase: "la televisión", cn: "看电视" },
+  dar:      { phrase: "un paseo", cn: "去散步" },
+  venir:    { phrase: "a clase", cn: "来上课" },
+  poner:    { phrase: "la mesa", cn: "摆桌子" },
+  salir:    { phrase: "con amigos", cn: "跟朋友出去" },
+  dormir:   { phrase: "ocho horas", cn: "睡八小时" },
+  pedir:    { phrase: "un café", cn: "点一杯咖啡" },
+  sentir:   { phrase: "mucho calor", cn: "感觉很热" },
+  jugar:    { phrase: "al fútbol", cn: "踢足球" },
+  empezar:  { phrase: "a trabajar", cn: "开始工作" },
+  volver:   { phrase: "a casa", cn: "回家" },
+  conocer:  { phrase: "a gente nueva", cn: "认识新朋友" },
+  llegar:   { phrase: "a tiempo", cn: "准时到达" }
+};
+const TENSE_ADV = {
+  presente:   { es: "Normalmente", cn: "平时" },
+  preterito:  { es: "Ayer",        cn: "昨天" },
+  imperfecto: { es: "Antes",       cn: "以前" }
+};
+const PERSON_SHORT = ["yo", "tú", "él/ella", "nosotros", "vosotros", "ellos"];
+
+function buildExample(verb, tense, pIdx) {
+  const conf = EXAMPLE_FRAMES[verb.inf] || {};
+  const adv = (conf.adv && conf.adv[tense]) || TENSE_ADV[tense];
+  const form = verb[tense][pIdx];
+  const phrase = conf.phrase ? " " + conf.phrase : "";
+  return {
+    es: adv.es + " " + form + phrase + ".",
+    html: adv.es + " <strong>" + form + "</strong>" + phrase + ".",
+    cn: adv.cn + (conf.cn || "")
+  };
+}
+
+// ===== 西语发音（浏览器原生 TTS；Google/Apple 已升级为神经音色）=====
+const VOICE_KEY = "kaka_es_voice_v1";
+let voiceList = [];          // 可用西语音色
+let selectedVoiceURI = "";   // 当前选中音色
+let speechRate = 0.95;       // 语速
+
+const VOICE_GOOD = /(natural|neural|enhanced|premium|online|google|siri|m[oó]nica|monica|jorge|marisol|elvira|helena|paulina|catalina|diego)/i;
+function scoreVoice(v) {
+  let s = 0;
+  if (/^es[-_]ES/i.test(v.lang)) s += 100;   // 优先西班牙本土西语（本 App 用 vosotros）
+  else if (/^es/i.test(v.lang)) s += 50;
+  if (VOICE_GOOD.test(v.name)) s += 20;      // 优先高音质关键词
+  if (v.localService) s += 5;                // 本地音色可离线
+  if (v.default) s += 2;
+  return s;
+}
+function loadVoiceSettings() {
+  try {
+    const o = JSON.parse(localStorage.getItem(VOICE_KEY) || "{}");
+    if (typeof o.voiceURI === "string") selectedVoiceURI = o.voiceURI;
+    if (o.rate) speechRate = Math.min(1.2, Math.max(0.6, Number(o.rate) || 0.95));
+  } catch {}
+}
+function saveVoiceSettings() {
+  try { localStorage.setItem(VOICE_KEY, JSON.stringify({ voiceURI: selectedVoiceURI, rate: speechRate })); } catch {}
+}
+function loadVoiceList() {
+  if (!("speechSynthesis" in window)) return;
+  voiceList = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang));
+  if (!voiceList.some(v => v.voiceURI === selectedVoiceURI)) {
+    const best = voiceList.slice().sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+    selectedVoiceURI = best ? best.voiceURI : "";
+  }
+  renderVoiceOptions();
+}
+function renderVoiceOptions() {
+  const sel = document.getElementById("voiceSelect");
+  if (!sel) return;
+  if (!voiceList.length) {
+    sel.innerHTML = '<option value="">未检测到西语音色（可更新系统语音包后重试）</option>';
+    sel.disabled = true;
+    return;
+  }
+  sel.disabled = false;
+  sel.innerHTML = voiceList.slice()
+    .sort((a, b) => scoreVoice(b) - scoreVoice(a))
+    .map(v => '<option value="' + v.voiceURI + '"' + (v.voiceURI === selectedVoiceURI ? " selected" : "") + ">" +
+      v.name + " · " + v.lang + (v.localService ? "（离线）" : "（在线）") + "</option>")
+    .join("");
+}
+function speakEs(text) {
+  if (!("speechSynthesis" in window) || !text) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "es-ES";
+    u.rate = speechRate;
+    const v = voiceList.find(x => x.voiceURI === selectedVoiceURI) ||
+      voiceList.slice().sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+    if (v) { u.voice = v; u.lang = v.lang; }
+    speechSynthesis.speak(u);
+  } catch {}
+}
+
 // State persistence
 const STORE_KEY = "kaka_es_verb_v1";
 let state = loadState();
@@ -939,6 +1135,7 @@ let filterTense = "all";
 let filterScope = "all";
 let quizMode = "choice"; // choice | spell
 let currentQ = null;
+let currentExampleEs = "";
 let answered = false;
 let tableFilter = "all";
 let expandedVerb = "comer";
@@ -1109,6 +1306,8 @@ function checkAnswer(userVal, clickedBtn) {
   const isOk = cleanUser === ans.normalize("NFC").toLowerCase();
   const mKey = verb.inf + "|" + tense + "|" + pIdx;
 
+  if (navigator.vibrate) { try { navigator.vibrate(isOk ? 25 : [40, 50, 40]); } catch {} }
+
   state.done += 1;
   if (isOk) {
     state.correct += 1;
@@ -1135,7 +1334,9 @@ function checkAnswer(userVal, clickedBtn) {
       b.disabled = true;
     });
   } else {
-    document.getElementById("spellInput").disabled = true;
+    const inp = document.getElementById("spellInput");
+    inp.disabled = true;
+    inp.blur();
   }
 
   const fb = document.getElementById("feedbackBox");
@@ -1143,8 +1344,24 @@ function checkAnswer(userVal, clickedBtn) {
   document.getElementById("fbTitle").textContent = isOk ? "✅ 精准命中！" : "❌ 记住这个坑（已收进错题本）";
   document.getElementById("fbAns").textContent = PERSONS[pIdx].es + " → " + ans;
   document.getElementById("fbTip").textContent = "💡 " + verb.tip;
-  document.getElementById("fbEx").innerHTML = "🗣️ " + verb.ex;
+  const ex = buildExample(verb, tense, pIdx);
+  currentExampleEs = ex.es;
+  document.getElementById("fbEx").innerHTML =
+    "🗣️ " + ex.html +
+    '<div class="fb-ex-cn">' + ex.cn + '</div>' +
+    '<button type="button" class="speak-btn" id="fbSpeak">🔊 读例句</button>';
+  document.getElementById("fbSpeak").onclick = () => speakEs(currentExampleEs);
+  const tm = TENSE_META[tense];
+  document.getElementById("fbConj").innerHTML =
+    '<div class="cs-title">📋 ' + verb.inf + ' · ' + tm.name + ' 变位全览</div>' +
+    '<div class="cs-row">' + PERSONS.map((p, i) => {
+      return '<span class="cs-item' + (i === pIdx ? ' cs-current' : '') + '"><b>' +
+        PERSON_SHORT[i] + '</b>' + verb[tense][i] + '</span>';
+    }).join("") + '</div>';
   renderMistakes();
+  setTimeout(() => {
+    try { fb.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch {}
+  }, 80);
 }
 
 function renderTable() {
@@ -1278,8 +1495,24 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     btn.classList.add("active");
     document.getElementById("tab-" + target).classList.add("active");
+    if (target === "settings") loadVoiceList();
   };
 });
+// 发音设置
+document.getElementById("voiceSelect").onchange = (e) => {
+  selectedVoiceURI = e.target.value;
+  saveVoiceSettings();
+};
+const rateRange = document.getElementById("rateRange");
+const rateVal = document.getElementById("rateVal");
+rateRange.oninput = () => {
+  speechRate = Number(rateRange.value);
+  rateVal.textContent = speechRate.toFixed(2);
+  saveVoiceSettings();
+};
+rateRange.onchange = () => speakEs("Hola, ayer comí paella en Madrid.");
+document.getElementById("testVoiceBtn").onclick = () => speakEs("Hola, ayer comí paella en Madrid.");
+
 document.getElementById("drillMistakesBtn").onclick = () => {
   filterScope = "mistakes";
   document.querySelectorAll("#scopeFilters .chip").forEach(b => b.classList.toggle("active", b.dataset.scope === "mistakes"));
@@ -1317,6 +1550,13 @@ renderStats();
 renderTable();
 renderMistakes();
 pickNextQuestion({ verb: VERBS.find(v => v.inf === "hacer"), tense: "preterito", pIdx: 2 });
+
+// 预取西语发音音色（Android/iOS 上音色列表异步就绪）
+loadVoiceSettings();
+rateRange.value = speechRate;
+rateVal.textContent = speechRate.toFixed(2);
+loadVoiceList();
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = loadVoiceList;
 
 // PWA Offline Support: cache all app assets on first load so Airplane Mode / Subway works 100% offline!
 if ('serviceWorker' in navigator) {
